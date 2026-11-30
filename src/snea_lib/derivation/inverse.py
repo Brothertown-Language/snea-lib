@@ -1,19 +1,31 @@
 # SPDX-FileCopyrightText: 2026 Michael Conrad
 # SPDX-License-Identifier: MIT
-"""The inverse subsystem (snea-lib#2 item 12, R-L7).
+"""The inverse subsystem (snea-lib#2 item 12, R-L7; re-worked by snea-lib#14).
 
-Daughter attestations convert to PSNEA candidate sets: table-driven
-per-daughter inverses from the reversed-rule record (``rules/
-reversed_rules.yaml``), merger inversion as candidate sets, resolution by
-multi-cognate intersection and the recorded tie-breaker ladder, and
-daughter-own developments gap-marked. The v1 source registry is the
-exercised set (spec R-L7): Williams 1643 (Nr + Ms-side Chart-B), Prince-
-Speck 1904 (Mp), Wood 1634 and Trumbull 1903 (Ms-side), Edwards 1787 (Mh,
-calibration only — its forms corroborate, they never source a PSNEA
-stage); Winslow 1624 and Anonymous 1647 are excluded pending conversion-
-layer certification anchors. The daughter forms enter as ALREADY-CONVERTED
-phoneme tokens: the library references the conversion cards (the parent
-record holds them), never reimplements them, and stays corpus-agnostic.
+Daughter attestations convert to PSNEA candidate sets by inverting the laws
+of record: each law record's ``daughter_legs`` (daughter, reflex, source)
+and the law's structured ``pa_inputs`` are the inversion data — the
+determinations of record derive from the laws, never from the
+correspondence tables (snea-lib#14 R-3/R-4: ``forward_tables.yaml`` and
+``reversed_rules.yaml`` retired to evidence-of-record; the hand-maintained
+``inv-*`` entries left the production path). Merger inversion stays a
+candidate set; resolution runs by multi-cognate intersection and the
+recorded tie-breaker ladder over the rule-derived candidates (cognate
+intersection is the record's procedure; ambiguity and confined gaps stay
+flagged — the engine never invents). Tokens with no stated leg raise the
+loud confined gap (never a lookup fill). The law records' ``daughter_legs``
+cover the corrected determinations of record (the 2026-11-13 correction
+set); broader row coverage lands through the correction-content work keyed
+to #14.
+
+The v1 source registry stands (spec R-L7): Williams 1643 (Nr + Ms-side
+Chart-B), Prince-Speck 1904 (Mp), Wood 1634 and Trumbull 1903 (Ms-side),
+Edwards 1787 (Mh, calibration only — its forms corroborate, they never
+source a PSNEA stage); Winslow 1624 and Anonymous 1647 are excluded pending
+conversion-layer certification anchors. The daughter forms enter as
+ALREADY-CONVERTED phoneme tokens: the library references the conversion
+cards (the parent record holds them), never reimplements them, and stays
+corpus-agnostic.
 
 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
 """
@@ -92,14 +104,44 @@ class ResolutionResult:
 
 
 class InversionEngine:
-    """The inverse engine; rule data injected."""
+    """The inverse engine; rule data injected. Candidate derivation inverts
+    the laws of record (the law records' ``daughter_legs`` + ``pa_inputs``)
+    — snea-lib#14 R-4; ``reversed_rules.yaml`` is not a production input."""
+
+    _UNAPPLIED_DISCIPLINES = frozenset({"never-applied", "noted-not-applied"})
 
     def __init__(self, rules: dict[str, dict]) -> None:
         self.rules = rules
-        self._columns: dict[str, dict] = {
-            str(k): v for k, v in rules["reversed_rules"]["reversed_rules"].items()
+        self._laws: dict[str, dict] = {
+            str(rec.get("engine_id")): rec for rec in rules["forward_laws"]["laws"]
         }
-        self._principles = rules["reversed_rules"]["inversion_principles"]
+        # the law inversion index: (daughter, reflex token) -> (PA-input
+        # tokens, law_id, cite) — built from the law records themselves;
+        # no code mapping and no lookup table (snea-lib#14 R-2/R-4)
+        self._legs: dict[str, dict[str, tuple[tuple[str, ...], str, str]]] = {}
+        for law_id, rec in self._laws.items():
+            if rec.get("discipline") in self._UNAPPLIED_DISCIPLINES:
+                continue
+            pa_inputs = tuple("*" + sym for sym in rec.get("pa_inputs") or [])
+            for leg in rec.get("daughter_legs") or []:
+                daughter = str(leg.get("daughter", ""))
+                reflex = str(leg.get("reflex", ""))
+                if not (daughter and reflex and pa_inputs):
+                    continue
+                entry = (pa_inputs, law_id, self._cite_of(rec))
+                source = self._legs.setdefault(daughter, {}).get(reflex)
+                if source is not None and source != entry:
+                    raise ValueError(
+                        f"conflicting law records invert {daughter} {reflex!r}: "
+                        f"{source[1]} vs {law_id} — reformulate the laws of "
+                        "record, never special-case (snea-lib#14 R-2)"
+                    )
+                self._legs[daughter][reflex] = entry
+
+    @staticmethod
+    def _cite_of(rec: dict) -> str:
+        anchor = rec.get("anchor") or {}
+        return str(anchor.get("path", ""))
 
     # -- per-daughter inversion (the candidate sets) -------------------------
     def invert(self, form: DaughterForm) -> InvertedForm:
@@ -108,28 +150,30 @@ class InversionEngine:
                 "the Mh layer is calibration-only (corroboration, never a PSNEA "
                 "source); use invert_calibration"
             )
-        if form.daughter not in self._columns:
-            raise ValueError(f"no reversed-rule column for daughter {form.daughter!r}")
-        rules = self._columns[form.daughter]["rules"]
+        legs = self._legs.get(form.daughter, {})
         sets: list[tuple[str, ...]] = []
         trace: list[TraceEntry] = []
         flags: list[Flag] = []
         for token in form.tokens:
-            rule = self._match(rules, token)
-            if rule is None:
-                # the column states no reflex for this shape: gap-marked,
-                # never filled (the record's inversion principles)
-                flags.append(Flag("gap-environment-inverse-no-rule", "partial", ""))
+            entry = legs.get(token)
+            if entry is None:
+                # no stated leg inverts this token: the loud confined gap —
+                # never a lookup fill (snea-lib#14 R-1 confinement)
+                flags.append(Flag("gap-environment-inverse-no-law", "partial", ""))
                 continue
-            candidates = tuple(rule["psnea"])
-            sets.append(candidates)
-            trace.append(TraceEntry("inverse", rule["id"], "", "", note=str(rule["type"])))
-            if rule.get("note"):
-                # the record's per-language developments: gap-marked
-                flags.append(Flag("daughter-own-development-marked", "partial", ""))
+            pa_inputs, law_id, cite = entry
+            sets.append(pa_inputs)
+            trace.append(
+                TraceEntry(
+                    "inverse", law_id, cite, "", note="law inversion (daughter leg)"
+                )
+            )
         if len(sets) != len(form.tokens):
+            missing = [t for t in form.tokens if t not in legs]
             raise ValueError(
-                f"daughter {form.daughter!r} token(s) without a recorded inverse column rule"
+                f"daughter {form.daughter!r} token(s) {missing!r} have no stated "
+                "daughter leg in the laws of record — the confined gap is never "
+                "filled from a lookup (snea-lib#14 R-1/R-4)"
             )
         return InvertedForm(
             candidate_sets=tuple(sets),
@@ -295,10 +339,3 @@ class InversionEngine:
             contested=True,
             ladder_note="ladder step 4 (contested: referred to the linguist)",
         )
-
-    @staticmethod
-    def _match(rules: list[dict], token: str) -> dict | None:
-        for rule in rules:
-            if token in (rule.get("reflexes") or []):
-                return rule
-        return None

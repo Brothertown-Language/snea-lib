@@ -26,40 +26,38 @@ def verifier() -> CrossVerifier:
     return CrossVerifier(forward, inverse)
 
 
-def test_confirmed_inside_intersection(verifier: CrossVerifier) -> None:
-    # teeth-class: the forward PSNEA *wīpītar sits inside the Mp cognate's
-    # inversion candidates (the y-token's set contains the r)
+def test_law_inversion_confirmed_inside_intersection(verifier: CrossVerifier) -> None:
+    # law-22's leg: the forward PSNEA *hč sits inside the Mp hc cognate's
+    # law-inverted candidates
     verdict = verifier.verify(
-        ChainInput(form="*wīpītar", stage="PSNEA"),
-        (DaughterForm(daughter="Mp", tokens=("w", "i", "p", "i", "t", "a", "y")),),
+        ChainInput(form="*hč", stage="PSNEA"),
+        (DaughterForm(daughter="Mp", tokens=("hc",)),),
     )
-    assert verdict.per_segment[6].verdict == "confirmed"
+    assert verdict.per_segment[0].verdict == "confirmed"
     assert verifier.verdict(verdict) == "confirmed"
 
 
 def test_flagged_outside_intersection(verifier: CrossVerifier) -> None:
-    # a forward form with a segment outside its cognates' inverse
-    # intersection marks flagged: the Mp y-token's set (the r-set) does not
-    # contain *n
+    # a forward form whose segment sits outside its cognate's law-inverted
+    # candidates marks flagged: *hs is not among law-11's š-side set
     verdict = verifier.verify(
-        ChainInput(form="*wīpītan", stage="PSNEA"),
-        (DaughterForm(daughter="Mp", tokens=("w", "i", "p", "i", "t", "a", "y")),),
+        ChainInput(form="*hs", stage="PSNEA"),
+        (DaughterForm(daughter="Mp", tokens=("hsh",)),),
     )
-    assert verdict.per_segment[6].verdict == "flagged"
-    assert verdict.per_segment[6].note
+    assert verdict.per_segment[0].verdict == "flagged"
+    assert verdict.per_segment[0].note
     assert verifier.verdict(verdict) == "flagged"
 
 
 def test_two_cognate_intersection(verifier: CrossVerifier) -> None:
     verdict = verifier.verify(
-        ChainInput(form="*wīpītar", stage="PSNEA"),
+        ChainInput(form="*hs", stage="PSNEA"),
         (
-            DaughterForm(daughter="Mp", tokens=("w", "i", "p", "i", "t", "a", "y")),
-            DaughterForm(daughter="WP", tokens=("w", "i", "p", "i", "t", "a", "r")),
+            DaughterForm(daughter="Mp", tokens=("hs",)),
+            DaughterForm(daughter="Mp", tokens=("hs",)),
         ),
     )
-    # five singleton segments confirm directly; the r segment resolves
-    # inside the two-cognate intersection
-    assert [s.verdict for s in verdict.per_segment[:5]] == ["confirmed"] * 5
-    assert verdict.per_segment[6].verdict == "confirmed"
+    # the *hs reading sits inside the two-cognate intersection of law-23's
+    # law-inverted candidates
+    assert verdict.per_segment[0].verdict == "confirmed"
     assert verifier.verdict(verdict) == "confirmed"

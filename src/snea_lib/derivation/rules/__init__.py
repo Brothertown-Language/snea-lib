@@ -10,7 +10,13 @@ construction (the paper's ``.md`` twin is stale — parent record #134 §2).
 Rule-data sources (all parent-tracked record material, extracted with
 cites back to their record paths):
 - ``forward_tables`` — the paper's Tables 1-3 correspondence cells
-- ``forward_laws`` — the verified forward laws (Laws 1-26)
+  (evidence-of-record/oracle data since snea-lib#14: the derivation
+  production path consumes no correspondence-table content — the laws of
+  record produce the daughter reflexes; this table is retained for
+  evidence and calibration comparisons only)
+- ``forward_laws`` — the verified forward laws (Laws 1-26), including the
+  daughter-leg records whose application produces the determinations of
+  record (snea-lib#14 R-1)
 - ``brothertown_laws`` — candidate laws B1-B7, tie-breaker ladder, weights
 - ``law10_triggers`` — the attested Law-10 trigger list
 - ``analogical_exceptions`` — the †-class exception data
@@ -18,6 +24,8 @@ cites back to their record paths):
 - ``recorded_row_facts`` — the recorded y-koine row facts (the *y-drop rows,
   ruled; snea-lib#10)
 - ``reversed_rules`` — per-daughter inverses, source registry, reconciliation
+  (evidence-of-record since snea-lib#14 — the inverse chain inverts the
+  laws instead; retired from the production path)
 - ``bl_rendering`` — phoneme-to-letter map and recorded special renderings
 
 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
