@@ -155,6 +155,7 @@ Observed failures (verified this session):
 | SC-3 | The 2026-11-13 corrections of record are law-of-record state: laws 22/23's daughter legs carry reformulated law records with authority+date anchors; the landing diff touches no correspondence-table cell for these determinations; no special-case branch keyed to row/form exists in the engine or rule code | structural | git diff of the landing + grep over the engine/rule modules for row-id/cell-keyed branching; read the law records' anchor fields |
 | SC-4 | The corrections-of-record oracle assertions hold over engine-derived outputs in the default suite (anchored fixtures citing chart-of-record authority + edition) | behavioral | pytest (default suite): the oracle test file green, each fixture carrying its authority+edition anchor |
 | SC-5 | The production path consumes no correspondence-table content for form determination | structural | this repository's engine/inverse/composition production modules' imports and call graphs carry no `forward_tables`/`reversed_rules` consumption on determination paths (grep + the SC-1/SC-2 blocked-loader runs as runtime proof); each remaining in-repository consumer's disposition recorded |
+| SC-6 | The conservative fallback and the ambiguity flag survive confined: with the correction-set determinations excluded, inputs with no stated law and no attestation gap-mark/flag (never invent), and homophony inputs keep multi-member flagged candidate sets over rule-derived runs | behavioral | pytest (default suite): the confined-domain fixtures derive gap-marked/flagged outputs (the retained fallback exercised and asserted — the `test_lawless_carry.py`/`test_conservative_discipline.py` expectations revised to the confined contract, green), and homophony fixtures keep multi-member flagged candidates over the SC-2 rule-derived runs |
 
 ## 5. Dependencies
 
@@ -163,7 +164,7 @@ Observed failures (verified this session):
 | snea-lib#2 (v1 derivation modules spec) | the architecture of record being partially retired — its rule-data/lookup aspects are superseded by this spec's R-3/R-4 | satisfied (exists; the supersession record lives here) |
 | snea-lib#9 (deterministic law application) | related mechanism work; its grounds are subsumed by R-1/R-2 — disposition pending developer direction | open |
 | snea-lib#8 (rule-data lockstep with the corrected chart) | its lockstep-editing discipline is superseded as the correction landing path by R-2; its content (Law-20 triad, hc/hs, Fielding discount) lands through this spec's methodology once approved | open |
-| snea-phonetics#244 (the landing that exposed the defect) | provenance: the correction set and its tables-edit landing | delivered, PR pending merge (snea-phonetics#245) |
+| snea-phonetics#244 (the landing that exposed the defect) | provenance: the correction set and its tables-edit landing | delivered and merged — snea-phonetics#245 merged 2026-11-30T19:50:17Z; snea-phonetics#244 closed by the merge |
 | snea-phonetics#175, #176 (correction content tickets) | content lands through this methodology after content approval | open |
 | `docs/research/pa-pea-psnea-sound-continuum.md` (parent chart of record) | the oracle's authority — fixtures cite it; file unchanged | satisfied |
 
@@ -171,10 +172,10 @@ Observed failures (verified this session):
 
 | Requirement | SCs |
 |-------------|-----|
-| R-1 | SC-1, SC-3, SC-4 |
+| R-1 | SC-1, SC-3, SC-4, SC-6 |
 | R-2 | SC-3 |
 | R-3 | SC-1, SC-2, SC-5 |
-| R-4 | SC-2, SC-5 |
+| R-4 | SC-2, SC-5, SC-6 |
 | R-5 | SC-4 |
 
 ## 7. Documentation Sources
@@ -192,9 +193,10 @@ Observed failures (verified this session):
 
 ## 8. Cost Frame
 
-- **SC-1/SC-2/SC-4** (behavioral, suite-level): acting — the standing suite
+- **SC-1/SC-2/SC-4/SC-6** (behavioral, suite-level): acting — the standing suite
   runs (~minutes locally on every change); skipping — a defective
-  determination ships silently into every paper the chain feeds.
+  determination ships silently into every paper the chain feeds, or the
+  retained fallback/flag behavior is silently deleted.
 - **SC-3** (structural, at landing): acting — landing-time inspection
   (minutes); skipping — the methodology defect silently regresses on the next
   correction.
@@ -207,7 +209,8 @@ Observed failures (verified this session):
 - **Condition:** a daughter reflex with no stated law and no attestation.
   **Expected behavior:** the conservative fallback gap-marks/flags (never
   invents) — unchanged from the recorded never-invent discipline.
-  **Resolution:** R-1's confinement clause; the flag path stays asserted.
+  **Resolution:** R-1's confinement clause; SC-6's instrument asserts the
+  retained path over its confined domain.
 - **Condition:** a contested or "probable" law (e.g., law-24's "probable per
   the record"). **Expected behavior:** the law record carries the recorded
   contest state; derivation applies it as stated and the trace entry carries
@@ -219,6 +222,8 @@ Observed failures (verified this session):
 - **Condition:** genuine homophony after rule inversion.
   **Expected behavior:** the candidate set stays multi-member and flagged;
   no lookup resolves it silently.
+  **Resolution:** R-4's parenthetical; SC-6's instrument asserts the flagged
+  multi-member shape over the SC-2 rule-derived runs.
 - **Condition:** a consumer outside the engine needs a reflex value.
   **Expected behavior:** it consumes the engine's derived output (or the
   evidence-classed record) — never the correspondence table directly; R-3's
