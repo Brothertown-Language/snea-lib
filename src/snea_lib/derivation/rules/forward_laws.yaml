@@ -116,9 +116,17 @@ laws:
     record_id: law-psnea-hr-hx-merger
     discipline: obligatory
     stage: "PEA -> PSNEA"
-    statement: "PEA *hr and *hx merge as PSNEA *hš — characteristic of all the SNEA languages and none of their neighbors, therefore a feature of PSNEA; inputs per Goddard §§24-25: PEA *hr < PA *ʔl, *nθ; PEA *hx < PA *hθ, *hl, *ʔθ"
+    statement: "PEA *hr and *hx merge as PSNEA *hš — characteristic of all the SNEA languages and none of their neighbors, therefore a feature of PSNEA; inputs per Goddard §§24-25: PEA *hr < PA *ʔl, *nθ; PEA *hx < PA *hθ, *hl, *ʔθ; PSNEA *hš > Mp hsh"
     environment: "not stated in source (gap: the merger stated as characteristic of all SNEA languages, no conditioning; post-merger reflex variation hš vs hs by language recorded)"
     anchor: {path: "docs/research/sources/costa2007.txt (parent record)", lines: "104-106, 198-213"}
+    pa_inputs: ["ʔl", "nθ", "hθ", "hl", "ʔθ"]
+    daughter_legs:
+      - daughter: "Mp"
+        source_sym: "hš"
+        reflex: "hsh"
+        process: "the PSNEA *hš cluster's Mohegan-Pequot development (Law-15 h-retention; h + s realization)"
+        environment: "cluster-defined (the chart's š-side rows — PA *ʔθ/*hθ/*hl and *ʔl/*nθ — carry Mp hsh as Fielding charted, uncorrected; the 2026-11-13 corrections supersede the hsh analogy-fill on the *hč/*ʔč and *hs/*ʔs rows only, which carry no Mp hsh)"
+        anchor: {path: "docs/research/pa-pea-psnea-sound-continuum.md Table 1 Mp cells for *ʔθ/*hθ/*hl and *ʔl/*nθ (hsh) + note (a) (Cunningham correction set, 2026-11-13); Law 15", lines: ""}
 
   - engine_id: law-12
     record_id: law-snea-final-r-to-sh
@@ -208,17 +216,33 @@ laws:
     record_id: ""
     discipline: cluster-cell
     stage: "PA -> PEA"
-    statement: "PA *hč, *ʔč > PEA *hč"
+    statement: "PA *hč, *ʔč > PEA *hč > Mp hc (corrected — supersedes the chart's hsh analogy-fill: the chart carries no *hč/*ʔč rows of its own)"
     environment: "cluster-defined (stated)"
     anchor: {path: "docs/research/pa-pea-psnea-sound-continuum.tex (parent record) Law 22", lines: ""}
+    pa_inputs: ["hč", "ʔč"]
+    daughter_legs:
+      - daughter: "Mp"
+        source_sym: "hč"
+        reflex: "hc"
+        process: "the preaspirated palatal cluster's Mohegan-Pequot development (Law-15 h-retention; cluster simplification hc)"
+        environment: "cluster-defined (stated; corrected per Cunningham 2026-11-13 — supersedes the chart's hsh analogy-fill for the *hč/*ʔč row)"
+        anchor: {path: "docs/research/pa-pea-psnea-sound-continuum.md Table 1 row *hč/*ʔč (Mp hc) + note (a); Goddard 1981 §22; Cunningham correction dated 2026-11-13", lines: ""}
 
   - engine_id: law-23
     record_id: ""
     discipline: cluster-cell
     stage: "PA -> PEA"
-    statement: "PA *hs, *ʔs > PEA *hs"
+    statement: "PA *hs, *ʔs > PEA *hs > Mp hs (corrected — supersedes the chart's hsh analogy-fill: the chart carries no *hs/*ʔs rows of its own)"
     environment: "cluster-defined (stated)"
     anchor: {path: "docs/research/pa-pea-psnea-sound-continuum.tex (parent record) Law 23", lines: ""}
+    pa_inputs: ["hs", "ʔs"]
+    daughter_legs:
+      - daughter: "Mp"
+        source_sym: "hs"
+        reflex: "hs"
+        process: "the preaspirated sibilant cluster's Mohegan-Pequot development (Law-15 h-retention; hs retained)"
+        environment: "cluster-defined (stated; corrected per Cunningham 2026-11-13 — supersedes the chart's hsh analogy-fill for the *hs/*ʔs row)"
+        anchor: {path: "docs/research/pa-pea-psnea-sound-continuum.md Table 1 row *hs/*ʔs (Mp hs) + note (a); Goddard 1981 §23; Cunningham correction dated 2026-11-13", lines: ""}
 
   - engine_id: law-24
     record_id: ""

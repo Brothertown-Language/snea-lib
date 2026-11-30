@@ -72,3 +72,17 @@ def test_law10_unlisted_i_context_flagged(engine: ChainEngine) -> None:
     k_seg = next(s for s in result.segments["PSNEA"] if s.sym in ("k", "t"))
     assert k_seg.sym == "k"
     assert not k_seg.palatal
+
+def test_homophony_keeps_multimember_flagged() -> None:
+    # the confined contract (snea-lib#14 SC-6): over the rule-derived runs,
+    # a multi-member candidate set (the PA alternants law-23 states) stays
+    # multi-member and flagged — no lookup resolves it silently
+    from snea_lib.derivation.inverse import DaughterForm, InversionEngine
+    from snea_lib.derivation.rules import load_rules
+
+    inv = InversionEngine(load_rules())
+    result = inv.resolve((DaughterForm(daughter="Mp", tokens=("hs",)),))
+    first = result.segments[0]
+    assert first.value is None
+    assert first.candidates == ("*hs", "*ʔs")
+    assert "candidate-set-standing" in [f.id for f in result.flags]

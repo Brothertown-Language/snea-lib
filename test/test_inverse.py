@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Michael Conrad
 # SPDX-License-Identifier: MIT
-"""Inverse-subsystem vectors (snea-lib#2, SC-L6).
+"""Inverse-subsystem vectors (snea-lib#2, SC-L6; re-worked by snea-lib#14).
 
 Inverse mechanics per the recorded reconciliations: merger→candidate-set
-inversion, intersection resolution, tie-breaker order, daughter-own
-gap-marking. Vectors from the reversed-rule record's own content.
-
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+inversion, intersection resolution, tie-breaker order, confined gap-marking.
+Vectors from the laws of record (``daughter_legs`` + ``pa_inputs``) — the
+correspondence tables retired to evidence-of-record (snea-lib#14 R-3/R-4).
 """
 
 import pytest
@@ -24,48 +23,55 @@ def engine() -> InversionEngine:
     return InversionEngine(load_rules())
 
 
-def test_merger_inversion_is_a_set(engine: InversionEngine) -> None:
-    # inv-Ms-n: the four-way inverse (the θ/l/r-to-r-to-n merger meets the
-    # *n identity in Ms n)
-    result = engine.invert(DaughterForm(daughter="Ms", tokens=("n",)))
-    assert result.candidate_sets == (("*n", "*θ", "*l", "*r"),)
-    # inv-Mp-c: the two-way inverse (inherited *č and palatalized *k)
-    result = engine.invert(DaughterForm(daughter="Mp", tokens=("c",)))
-    assert result.candidate_sets == (("*č", "*tʲ"),)
+def test_law_inversion_is_a_set(engine: InversionEngine) -> None:
+    # law-22's leg: Mp hc inverts to the row's PA inputs (the *ʔč variant
+    # and the *hč source ride one law) — a candidate set, never a guess
+    result = engine.invert(DaughterForm(daughter="Mp", tokens=("hc",)))
+    assert result.candidate_sets == (("*hč", "*ʔč"),)
+    # law-11's leg: Mp hsh inverts to the š-side rows only (the recorded
+    # order from the law statement)
+    result = engine.invert(DaughterForm(daughter="Mp", tokens=("hsh",)))
+    assert result.candidate_sets == (("*ʔl", "*nθ", "*hθ", "*hl", "*ʔθ"),)
 
 
-def test_one_to_one_singleton(engine: InversionEngine) -> None:
-    result = engine.invert(DaughterForm(daughter="Nr", tokens=("ht", "sq")))
-    assert result.candidate_sets == (("*ht",), ("*xkw",))
+def test_law_inversion_trace_carries_anchor(engine: InversionEngine) -> None:
+    result = engine.invert(DaughterForm(daughter="Mp", tokens=("hc",)))
+    assert len(result.trace) == 1
+    assert result.trace[0].law_id == "law-22"
+    assert "pa-pea-psnea-sound-continuum" in result.trace[0].cite
 
 
-def test_intersection_resolution_by_agreement(engine: InversionEngine) -> None:
-    # the friend-class worked case: the multi-cognate n-agreement — the n-
-    # tokens ×2 (Nr + Ms-side) — the four-way set collapsed to *n (the
-    # ladder's conservative step: the reflex-equal-to-PSNEA identity, the
-    # record's "by agreement"); the i/p segments intersect to their
-    # singletons directly
-    forms = [
-        DaughterForm(daughter="Nr", tokens=("n", "i", "p")),
-        DaughterForm(daughter="Ms", tokens=("n", "i", "p")),
-    ]
-    result = engine.resolve(forms)
+def test_confined_gap_never_filled(engine: InversionEngine) -> None:
+    # no stated leg inverts the token: the loud confined gap — never a
+    # lookup fill (snea-lib#14 R-1/R-4)
+    with pytest.raises(ValueError, match="no stated daughter leg"):
+        engine.invert(DaughterForm(daughter="Mp", tokens=("m",)))
+
+
+def test_intersection_resolution_contested_by_law(engine: InversionEngine) -> None:
+    # two cognates agree on the daughter token, but the law of record gives
+    # two PA alternants (the *hč source and the *ʔč variant) with no ladder
+    # member equal to the reflex: the selection is contested — referred to
+    # the linguist, never averaged (the ladder's step 4)
+    result = engine.resolve((
+        DaughterForm(daughter="Mp", tokens=("hc",)),
+        DaughterForm(daughter="Mp", tokens=("hc",)),
+    ))
     first = result.segments[0]
-    assert first.value == "*n"
-    assert not first.contested
-    assert result.segments[1].value == "*ī"
-    assert result.segments[2].value == "*p"
+    assert first.value is None
+    assert first.contested
+    assert first.candidates == ("*hč", "*ʔč")
+    assert "step 4" in first.ladder_note
 
 
 def test_single_source_candidate_set_stands(engine: InversionEngine) -> None:
     # the record's reconciliation step 4: a single-source case keeps its
     # candidate set (the ambiguity stays stated)
-    result = engine.resolve((DaughterForm(daughter="Nr", tokens=("n", "i")),))
+    result = engine.resolve((DaughterForm(daughter="Mp", tokens=("hs",)),))
     first = result.segments[0]
     assert first.value is None
-    assert first.candidates == ("*n", "*θ", "*l", "*r")
+    assert first.candidates == ("*hs", "*ʔs")
     assert "candidate-set-standing" in [f.id for f in result.flags]
-    assert result.segments[1].value == "*ī"
 
 
 def test_tie_breaker_order(engine: InversionEngine) -> None:
@@ -102,12 +108,11 @@ def test_tie_breaker_order(engine: InversionEngine) -> None:
     assert sel.value is None
 
 
-def test_daughter_own_development_gap_marked(engine: InversionEngine) -> None:
-    # the record's per-language short-i note (inv-Ms-i): the daughter-own
-    # development is gap-marked in the inversion trace
-    result = engine.invert(DaughterForm(daughter="Ms", tokens=("i",)))
-    assert result.candidate_sets == (("*ī",),)
-    assert "daughter-own-development-marked" in [f.id for f in result.flags]
+def test_confined_gap_daughter_without_legs(engine: InversionEngine) -> None:
+    # a daughter with no stated legs at all (Ms has none in the current law
+    # set): the loud confined gap — never a lookup fill (snea-lib#14 R-1)
+    with pytest.raises(ValueError, match="no stated daughter leg"):
+        engine.invert(DaughterForm(daughter="Ms", tokens=("i",)))
 
 
 def test_edwards_calibration_never_sources(engine: InversionEngine) -> None:

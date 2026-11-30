@@ -97,35 +97,32 @@ def test_inverse_status_attested() -> None:
     from snea_lib.derivation.inverse import DaughterForm, InversionEngine
 
     inv = InversionEngine(load_rules())
-    result = inv.resolve((DaughterForm(daughter="Nr", tokens=("n", "i", "p")),))
+    result = inv.resolve((DaughterForm(daughter="Mp", tokens=("hs",)),))
     assert result.status == "attested"
 
 
 def test_inverse_outputs_carry_confidence() -> None:
     # the inverse surfaces carry the confidence class, trace-consistent:
     # a single-source standing → partial; a clean multi-cognate resolution
-    # → fully-derived; the contested residue (the recorded y/n doublets
-    # without a discriminating cognate) → flagged; the single-form
-    # inversion's daughter-own gap-marking → partial
+    # → fully-derived; the contested residue (no ladder member carries the
+    # reading) → flagged (snea-lib#14: vectors from the laws of record)
     from snea_lib.derivation.inverse import DaughterForm, InversionEngine
 
     inv = InversionEngine(load_rules())
-    standing = inv.resolve((DaughterForm(daughter="Nr", tokens=("n", "i")),))
+    standing = inv.resolve((DaughterForm(daughter="Mp", tokens=("hs",)),))
     assert standing.confidence == "partial"
     resolved = inv.resolve(
         (
-            DaughterForm(daughter="Nr", tokens=("n", "i", "p")),
-            DaughterForm(daughter="Ms", tokens=("n", "i", "p")),
+            DaughterForm(daughter="Mp", tokens=("hs",)),
+            DaughterForm(daughter="Mp", tokens=("hs",)),
         )
     )
     assert resolved.confidence == "fully-derived"
     contested = inv.resolve(
         (
-            DaughterForm(daughter="Nr", tokens=("y",)),
-            DaughterForm(daughter="Nr", tokens=("n",)),
+            DaughterForm(daughter="Mp", tokens=("hc",)),
+            DaughterForm(daughter="Mp", tokens=("hc",)),
         )
     )
     assert contested.confidence == "flagged"
     assert contested.segments[0].contested
-    inverted = inv.invert(DaughterForm(daughter="Ms", tokens=("i",)))
-    assert inverted.confidence == "partial"

@@ -37,3 +37,22 @@ def test_carried_H_in_bl_face(engine: ChainEngine) -> None:
     # wiciwôh carries the h)
     result = engine.derive(ChainInput(form="*wi·kiwa·Hmi"))
     assert result.faces["orthography"] == "wiciwôh"
+
+def test_correction_rows_derive_by_law_not_carry(engine: ChainEngine) -> None:
+    # the confinement boundary (snea-lib#14 SC-6): the correction-set rows
+    # carry stated daughter legs — the law applies, the lawless carry never
+    # rides, and the daughter reflex is produced (never gap-marked)
+    for form, reflex, law_id in (
+        ("*hč", "hc", "law-22"),
+        ("*hs", "hs", "law-23"),
+        ("*hθ", "hsh", "law-11"),
+    ):
+        result = engine.derive(ChainInput(form=form))
+        assert result.stage_forms["Mp"] == reflex
+        assert "lawless-carried" not in [f.id for f in result.flags]
+        assert not [f for f in result.flags if f.id.startswith("daughter-")], (
+            "a correction-set row rode the confined carry path"
+        )
+        assert any(
+            t.stage == "Mp" and t.law_id == law_id for t in result.trace
+        ), f"no daughter-leg trace entry for {form!r}"

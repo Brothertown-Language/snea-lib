@@ -232,6 +232,12 @@ class ChainEngine:
         starred = self._bl_leg(segs, pieces, trace, flags, inp, stage_forms["PSNEA"])
         stage_forms["BL"] = serialize(starred, "BL")
         seg_hist["BL"] = tuple(starred)
+        self._apply_daughter_legs(
+            [Seg(s.sym, s.palatal, s.component) for s in seg_hist["PSNEA"]],
+            stage_forms,
+            trace,
+            flags,
+        )
         bl_faces = _render_faces(starred, self.rules["bl_rendering"])
         faces = {
             "starred": bl_faces.starred,
@@ -417,6 +423,81 @@ class ChainEngine:
                 changed = True
         if changed:
             trace.append(TraceEntry("PEA", "law-2", cite, serialize(segs, "PEA")))
+
+    # -- the laws' daughter legs (snea-lib#14: determinations by law
+    #    application; the corrections of record land as law reformulations) --
+    _UNAPPLIED_DISCIPLINES = frozenset({"never-applied", "noted-not-applied"})
+
+    def _daughter_legs(self) -> dict[str, dict[str, tuple[str, str, str]]]:
+        """The stated daughter legs by daughter and source symbol, built
+        from the law records themselves (`daughter_legs` fields). No code
+        mapping exists (R-2): the dispatch data is the laws of record. Each
+        entry carries (reflex, law_id, cite). Conflicting stated legs for
+        one (daughter, symbol) raise — a conflict is a data-of-record
+        defect, not an ambiguity to invent through."""
+        legs: dict[str, dict[str, tuple[str, str, str]]] = {}
+        for law_id, rec in self._law_data.items():
+            if rec.get("discipline") in self._UNAPPLIED_DISCIPLINES:
+                continue
+            for leg in rec.get("daughter_legs") or []:
+                daughter = str(leg.get("daughter", ""))
+                source = str(leg.get("source_sym", ""))
+                reflex = str(leg.get("reflex", ""))
+                if not (daughter and source and reflex):
+                    continue
+                existing = legs.setdefault(daughter, {}).get(source)
+                entry = (reflex, law_id, self._cited(rec))
+                if existing is not None and existing != entry:
+                    raise ValueError(
+                        f"conflicting stated daughter legs for "
+                        f"{daughter} {source!r}: "
+                        f"{existing[1]} vs {law_id} (the law record's "
+                        "data-of-record defect — reformulate the laws, "
+                        "never special-case: snea-lib#14 R-2)"
+                    )
+                legs[daughter][source] = entry
+        return legs
+
+    def _apply_daughter_legs(
+        self,
+        segs: list[Seg],
+        stage_forms: dict[str, str],
+        trace: list[TraceEntry],
+        flags: list[Flag],
+    ) -> None:
+        """Derive the daughter reflexes of record by law application over
+        the PSNEA-stage segments (snea-lib#14 R-1). Only stated legs act —
+        where a symbol carries no stated leg, the daughter surface is not
+        produced (the confined carry-and-flag discipline: the flag notes,
+        never invents)."""
+        legs = self._daughter_legs()
+        for daughter, mapping in legs.items():
+            stated = [seg for seg in segs if seg.sym in mapping]
+            if not stated or len(stated) != len(segs):
+                if stated:
+                    # some segments carry no stated leg: the value carries
+                    # and flags — never a partial invented form
+                    flags.append(
+                        Flag(
+                            f"daughter-{daughter.lower()}-carried",
+                            "partial",
+                            "segments with no stated daughter leg carry "
+                            "(snea-lib#14 confinement; R-1)",
+                        )
+                    )
+                continue
+            out: list[str] = []
+            for seg in segs:
+                out.append(mapping[seg.sym][0])
+            form = "".join(out)
+            by_law: dict[str, list[int]] = {}
+            for i, seg in enumerate(segs):
+                law_id = mapping[seg.sym][1]
+                by_law.setdefault(law_id, []).append(i)
+            for law_id in sorted(by_law):
+                cite = mapping[segs[by_law[law_id][0]].sym][2]
+                trace.append(TraceEntry(daughter, law_id, cite, form))
+            stage_forms[daughter] = form
 
     # -- the cluster cells (the rows' PEA cells; Laws 19-26; 15's carry) --------
     def _apply_cluster_cells(self, segs: list[Seg], trace: list[TraceEntry]) -> None:

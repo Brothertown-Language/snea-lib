@@ -25,6 +25,18 @@ PROVISION_INSTRUCTION = "uv sync --extra proofing"
 SCREENS = {"1080p": (1920, 1080, 24), "4k": (3840, 2160, 24)}
 
 
+def pytest_configure(config):
+    """Register the test-discipline tier marks (mark-on-creation; every
+    authored test states its tier — see test_rule_generative.py)."""
+    for mark, comment in (
+        ("smoke", "fastest end-to-end signals; default always-run"),
+        ("regression", "changed area + direct dependents; default gate"),
+        ("pr-validation", "ticket validation; PR-check time only"),
+        ("heavy-regression", "heavyweight regression; opt-in only"),
+    ):
+        config.addinivalue_line("markers", f"{mark}: {comment}")
+
+
 def _screen_size():
     import os
 
