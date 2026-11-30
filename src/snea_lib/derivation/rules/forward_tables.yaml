@@ -51,8 +51,8 @@ table1_consonants:
     - {pa: "*ʔl, *nθ", pea: "*hr", psnea: "*hš", ms: "hš", nr: "hš", mp: "hsh", wp: null, law: "2, 11"}
     - {pa: "*θk, *xk, *ʔk", pea: "*hk", psnea: "*hk", ms: "hk / q", nr: "hk", mp: "hk", wp: null, law: "20"}
     - {pa: "*ht, *ʔt", pea: "*ht", psnea: "*ht", ms: "ht", nr: "ht", mp: "ht", wp: null, law: "21"}
-    - {pa: "*hč, *ʔč", pea: "*hč", psnea: "*hč", ms: "hč", nr: null, mp: "hsh", wp: null, law: "22"}
-    - {pa: "*hs, *ʔs", pea: "*hs", psnea: "*hs", ms: "hs", nr: null, mp: "hsh", wp: null, law: "23"}
+    - {pa: "*hč, *ʔč", pea: "*hč", psnea: "*hč", ms: "hč", nr: null, mp: "hc", wp: null, law: "22"}
+    - {pa: "*hs, *ʔs", pea: "*hs", psnea: "*hs", ms: "hs", nr: null, mp: "hs", wp: null, law: "23"}
     - {pa: "*nl", pea: "*hr", psnea: "*hš", ms: null, nr: null, mp: null, wp: null, law: "24"}
     - {pa: "*šk", pea: "*šk", psnea: null, ms: "sk", nr: "sk", mp: "sk, c", wp: "tch", law: "25"}
     - {pa: "*θkw", pea: "*xkw", psnea: null, ms: null, nr: "sq", mp: "shq", wp: "sq", law: "26"}
