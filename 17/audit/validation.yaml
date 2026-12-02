@@ -1,0 +1,9 @@
+issue: "snea-lib#17"
+loop: "spec-validation (fresh-context dispatches; spec card rule 7)"
+rounds:
+  - round: 1
+    date: "2026-12-01"
+    dispatch: "ses_dcb047addffeTr1PkF2TZc1uyh — fresh-context general subagent, read-only (one dispatch carrying the three sibling specs' verdicts per the split; per-spec verdicts returned)"
+    verdict: "PASS"
+    findings: []
+    local_spec_pass_note: "zero findings, no caveats attached to any criterion — layout, traceability both directions, containment, verbatim intent quotes, citation spot-checks (the reversed_rules source_registry row, the AGENTS.md/README framing) all passed"
