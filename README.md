@@ -25,6 +25,12 @@ conftest-by-reference pattern. Consumers mount it as a git
 submodule (corpus-style) and record the mounted pointer; pointer updates are
 explicit, named parent-repo changes.
 
+**Evidential assumption (snea-lib#17)**: text pre-provided inside a PDF as an
+embedded text layer is defective by default; a review record or proofing
+result produced over a pre-provided layer's text carries the
+unverified-provenance disclosure until the page-image verification receipt
+exists.
+
 **Status**: setup stage of the v1 derivation library — scaffold and packaging
 only. The derivation engine (PA composition, forward PA→PEA→PSNEA→BL chain,
 daughter→PSNEA→BL inverse chain) is specced at

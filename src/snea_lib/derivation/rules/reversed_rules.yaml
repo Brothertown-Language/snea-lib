@@ -63,6 +63,7 @@ source_registry:
   - source: prince-speck-1904
     daughter: Mp
     card_ref: "docs/research/mohegan-pequot-prince-speck-1904.md (parent record)"
+    provenance_disclosure: "pre-provided-layer source (Prince & Speck 1904 print OCR/extraction derivatives) — defective by default; unverified provenance until a page-image verification receipt exists (snea-lib#17)"
     status: registered
   - source: wood-1634
     daughter: Ms-side
