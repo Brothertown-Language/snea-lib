@@ -36,6 +36,22 @@ storage is always the Costa alphabet; community orthographies (Trumbull,
 Prince-Speck, Williams, Edwards, et al.) are display-time rendering overrides.
 One convention feeds both this library and `snea-grammar`.
 
+## Defective-by-default: pre-provided OCR text layers (enforced)
+
+Text pre-provided inside a PDF as an embedded text layer — publisher/vendor/
+digitizing-service OCR and extraction derivatives (`pdftotext`-of-text-layer
+products; vendor-supplied djvu/.txt text) — is **defective by default**:
+character-level corruption is the expectation. Pre-provided-layer text is
+never verified evidence without a page-image verification receipt.
+
+Class boundary: born-digital layers are out of class; the library's own
+pipeline output is governed by the pass-time conventions it serves.
+
+Preventive + discovery-time duty: a surface discovered sourcing a
+pre-provided layer carries the unverified-provenance disclosure. The
+machinery-facing statement lives in the README's `snea_lib.proofing`
+section (snea-lib#17).
+
 ## Copyright safety (enforced)
 
 A copyright safety check is required on every addition to this repository.
